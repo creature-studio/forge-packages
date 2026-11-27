@@ -17,12 +17,14 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          git clone --depth 1 https://github.com/ScoopInstaller/Scoop.git "$env:RUNNER_TEMP/scoop-core"
-          if ($LASTEXITCODE -ne 0) { throw 'Scoop clone failed' }
           $env:SCOOP = "$env:RUNNER_TEMP/scoop-test"
           $env:SCOOP_GLOBAL = "$env:RUNNER_TEMP/scoop-global"
-          $scoop = "$env:RUNNER_TEMP/scoop-core/bin/scoop.ps1"
-          & $scoop install "$env:GITHUB_WORKSPACE/bucket/forge-tui.json"
+          $installer = "$env:RUNNER_TEMP/scoop-install.ps1"
+          Invoke-WebRequest https://raw.githubusercontent.com/ScoopInstaller/Install/master/install.ps1 -OutFile $installer
+          & $installer -RunAsAdmin -ScoopDir $env:SCOOP -ScoopGlobalDir $env:SCOOP_GLOBAL
+          $scoop = "$env:SCOOP/apps/scoop/current/bin/scoop.ps1"
+          & $scoop bucket add creature-studio https://github.com/creature-studio/forge-packages
+          & $scoop install creature-studio/forge-tui
           $exe = Join-Path $env:SCOOP 'apps/forge-tui/current/forge.exe'
           if (!(Test-Path $exe)) { throw 'Missing installed Forge executable' }
           $version = & $exe --version
@@ -38,6 +40,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           if (!(Get-Command winget.exe -ErrorAction SilentlyContinue)) { throw 'WinGet is unavailable on this runner' }
+          Install-Module Microsoft.WinGet.Client -Force -Repository PSGallery -Scope CurrentUser
+          Repair-WinGetPackageManager -Force
           winget --version
           winget validate --manifest "$env:GITHUB_WORKSPACE/winget"
           if ($LASTEXITCODE -ne 0) { throw 'Manifest validation failed' }
