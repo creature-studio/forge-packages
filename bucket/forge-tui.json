@@ -1,0 +1,29 @@
+{
+    "version": "0.4.2",
+    "description": "Terminal file manager, Git client and integrated terminal.",
+    "homepage": "https://forge.runs-on.dev/en/",
+    "license": "MIT",
+    "suggest": {
+        "Git": "git"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/creature-studio/forge/releases/download/v0.4.2/forge-x86_64-pc-windows-msvc.zip",
+            "hash": "eff8ebaa7c13e4fc124e8060d8d8e20adf7fc7405472b970a602cd85d517e075"
+        }
+    },
+    "bin": "forge.exe",
+    "checkver": {
+        "github": "https://github.com/creature-studio/forge"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/creature-studio/forge/releases/download/v$version/forge-x86_64-pc-windows-msvc.zip",
+                "hash": {
+                    "url": "https://github.com/creature-studio/forge/releases/download/v$version/SHA256SUMS"
+                }
+            }
+        }
+    }
+}

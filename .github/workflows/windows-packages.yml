@@ -1,0 +1,53 @@
+name: Windows package smoke tests
+on:
+  push:
+    paths:
+      - 'bucket/**'
+      - 'winget/**'
+      - '.github/workflows/windows-packages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scoop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test portable installation with Scoop
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git clone --depth 1 https://github.com/ScoopInstaller/Scoop.git "$env:RUNNER_TEMP/scoop-core"
+          if ($LASTEXITCODE -ne 0) { throw 'Scoop clone failed' }
+          $env:SCOOP = "$env:RUNNER_TEMP/scoop-test"
+          $env:SCOOP_GLOBAL = "$env:RUNNER_TEMP/scoop-global"
+          $scoop = "$env:RUNNER_TEMP/scoop-core/bin/scoop.ps1"
+          & $scoop install "$env:GITHUB_WORKSPACE/bucket/forge-tui.json"
+          $exe = Join-Path $env:SCOOP 'apps/forge-tui/current/forge.exe'
+          if (!(Test-Path $exe)) { throw 'Missing installed Forge executable' }
+          $version = & $exe --version
+          if ($LASTEXITCODE -ne 0 -or "$version" -notmatch '0\.4\.2') { throw "Unexpected version: $version" }
+          & $scoop uninstall forge-tui
+          if (Test-Path $exe) { throw 'Scoop uninstall left Forge installed' }
+  winget:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare WinGet and test manifest
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!(Get-Command winget.exe -ErrorAction SilentlyContinue)) { throw 'WinGet is unavailable on this runner' }
+          winget --version
+          winget validate --manifest "$env:GITHUB_WORKSPACE/winget"
+          if ($LASTEXITCODE -ne 0) { throw 'Manifest validation failed' }
+          winget settings --enable LocalManifestFiles
+          if ($LASTEXITCODE -ne 0) { throw 'Could not enable local manifests on disposable runner' }
+          winget install --manifest "$env:GITHUB_WORKSPACE/winget" --silent --accept-package-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw 'WinGet installation failed' }
+          $exe = Join-Path $env:LOCALAPPDATA 'Microsoft/WinGet/Links/forge.exe'
+          if (!(Test-Path $exe)) { throw 'Portable command alias missing' }
+          $version = & $exe --version
+          if ($LASTEXITCODE -ne 0 -or "$version" -notmatch '0\.4\.2') { throw "Unexpected version: $version" }
+          winget uninstall --id CreatureStudio.Forge --exact --silent --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw 'WinGet uninstall failed' }

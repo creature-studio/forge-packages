@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: CreatureStudio.Forge
+PackageVersion: 0.4.2
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: forge.exe
+  PortableCommandAlias: forge
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/creature-studio/forge/releases/download/v0.4.2/forge-x86_64-pc-windows-msvc.zip
+  InstallerSha256: EFF8EBAA7C13E4FC124E8060D8D8E20ADF7FC7405472B970A602CD85D517E075
+ManifestType: installer
+ManifestVersion: 1.28.0

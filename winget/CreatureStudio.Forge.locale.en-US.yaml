@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: CreatureStudio.Forge
+PackageVersion: 0.4.2
+PackageLocale: en-US
+Publisher: Creature Studio
+PublisherUrl: https://github.com/creature-studio
+PublisherSupportUrl: https://github.com/creature-studio/forge/issues
+PackageName: Forge TUI
+PackageUrl: https://forge.runs-on.dev/en/
+License: MIT
+LicenseUrl: https://github.com/creature-studio/forge/blob/v0.4.2/LICENSE
+ShortDescription: Terminal file manager, Git client and integrated terminal.
+Description: Forge is an open-source Rust terminal workspace for browsing files, reviewing Git diffs, staging changes, searching code and running embedded shells with mouse and keyboard control.
+Tags:
+- cli
+- git
+- file-manager
+- terminal
+- tui
+ReleaseNotesUrl: https://github.com/creature-studio/forge/releases/tag/v0.4.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
