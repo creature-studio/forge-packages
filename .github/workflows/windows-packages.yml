@@ -41,17 +41,23 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if (!(Get-Command winget.exe -ErrorAction SilentlyContinue)) { throw 'WinGet is unavailable on this runner' }
           Install-Module Microsoft.WinGet.Client -Force -Repository PSGallery -Scope CurrentUser
-          Repair-WinGetPackageManager -Force
-          winget --version
-          winget validate --manifest "$env:GITHUB_WORKSPACE/winget"
+          Repair-WinGetPackageManager -Force -Version 1.29.380
+          $package = Get-AppxPackage Microsoft.DesktopAppInstaller | Sort-Object Version -Descending | Select-Object -First 1
+          if (!$package) { throw 'App Installer package is unavailable' }
+          $winget = Join-Path $package.InstallLocation 'winget.exe'
+          if (!(Test-Path $winget)) { throw 'WinGet executable is missing' }
+          $version = & $winget --version
+          Write-Host "Testing with WinGet $version"
+          if ("$version" -notmatch '1\.29\.') { throw 'Expected WinGet 1.29 client for schema 1.28' }
+          & $winget validate --manifest "$env:GITHUB_WORKSPACE/winget"
           if ($LASTEXITCODE -ne 0) { throw 'Manifest validation failed' }
-          winget settings --enable LocalManifestFiles
+          & $winget settings --enable LocalManifestFiles
           if ($LASTEXITCODE -ne 0) { throw 'Could not enable local manifests on disposable runner' }
-          winget install --manifest "$env:GITHUB_WORKSPACE/winget" --silent --accept-package-agreements --disable-interactivity
+          & $winget install --manifest "$env:GITHUB_WORKSPACE/winget" --scope user --silent --accept-package-agreements --disable-interactivity
           if ($LASTEXITCODE -ne 0) { throw 'WinGet installation failed' }
           $exe = Join-Path $env:LOCALAPPDATA 'Microsoft/WinGet/Links/forge.exe'
           if (!(Test-Path $exe)) { throw 'Portable command alias missing' }
           $version = & $exe --version
           if ($LASTEXITCODE -ne 0 -or "$version" -notmatch '0\.4\.2') { throw "Unexpected version: $version" }
-          winget uninstall --id CreatureStudio.Forge --exact --silent --disable-interactivity
+          & $winget uninstall --id CreatureStudio.Forge --exact --silent --disable-interactivity
           if ($LASTEXITCODE -ne 0) { throw 'WinGet uninstall failed' }
